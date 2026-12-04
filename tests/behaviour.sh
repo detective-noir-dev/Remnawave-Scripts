@@ -44,8 +44,11 @@ t_spinner_stops_with_parent() {
     sleep 1
     # в контейнерах CI PID 1 не подбирает осиротевшие процессы: завершившийся остаётся зомби (Z),
     # а kill -0 для него успешен, поэтому смотрим ещё и состояние
-    local state
-    state=$(sed -n 's/^.*) \([A-Za-z]\) .*//p' "/proc/$pid/stat" 2>/dev/null)
+    local state=""
+    # /proc/PID/stat: «PID (имя) СОСТОЯНИЕ ...»
+    [ -r "/proc/$pid/stat" ] && read -r state < "/proc/$pid/stat" 2>/dev/null
+    state=${state##*') '}
+    state=${state%% *}
     if kill -0 "$pid" 2>/dev/null && [ "$state" != "Z" ]; then
         kill "$pid" 2>/dev/null
         echo "крутилка $pid пережила родителя (состояние: ${state:-неизвестно})"
