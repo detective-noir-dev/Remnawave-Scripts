@@ -1,7 +1,7 @@
 #!/bin/bash
 # Проверки поведения: спиннер, UI-функции, тексты из словаря, системная информация, обновление.
 # Без внешних зависимостей. Запуск: bash tests/behaviour.sh (его же вызывает tests/run.sh)
-# shellcheck disable=SC2034,SC2030,SC2031  # переменные читают подключаемые модули, подоболочки намеренные
+# shellcheck disable=SC1090,SC2034,SC2030,SC2031  # переменные читают подключаемые модули, подоболочки намеренные
 cd "$(dirname "$0")/.." || exit 1
 fail=0
 ok()  { echo "ok   - $1"; }
@@ -42,9 +42,13 @@ t_spinner_stops_with_parent() {
     local pid
     pid=$(cat "$tmp/spin.pid")
     sleep 1
-    if kill -0 "$pid" 2>/dev/null; then
+    # в контейнерах CI PID 1 не подбирает осиротевшие процессы: завершившийся остаётся зомби (Z),
+    # а kill -0 для него успешен, поэтому смотрим ещё и состояние
+    local state
+    state=$(sed -n 's/^.*) \([A-Za-z]\) .*//p' "/proc/$pid/stat" 2>/dev/null)
+    if kill -0 "$pid" 2>/dev/null && [ "$state" != "Z" ]; then
         kill "$pid" 2>/dev/null
-        echo "крутилка $pid пережила родителя"
+        echo "крутилка $pid пережила родителя (состояние: ${state:-неизвестно})"
         return 1
     fi
 }
