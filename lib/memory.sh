@@ -19,7 +19,7 @@ _mem_swap_status() {
 
 _mem_show_status() {
     show_banner
-    print_submenu_header "$(tr_text MEM_SHOW_STATUS)"
+    ui_header "$(tr_text MEM_SHOW_STATUS)"
     local mt mu mc ma st su sf
     mt=$(free -m 2>/dev/null | awk '/^Mem:/{print $2}')
     mu=$(free -m 2>/dev/null | awk '/^Mem:/{print $3}')
@@ -46,12 +46,12 @@ _mem_show_status() {
         echo -e "$(tr_text L_MEMORY_014 "${sf}")"
     fi
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 _mem_show_instructions() {
     show_banner
-    print_submenu_header "$(tr_text MEM_INSTRUCTIONS)"
+    ui_header "$(tr_text MEM_INSTRUCTIONS)"
     echo -e "  ${CYAN}${BOLD}ZRAM vs Disk Swap:${NC}"
     echo -e "$(tr_text L_MEMORY_015)"
     echo -e "$(tr_text L_MEMORY_016)"
@@ -85,7 +85,7 @@ _mem_show_instructions() {
     echo
     echo -e "$(tr_text L_MEMORY_022)"
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # _mem_setup_zram ПРОЦЕНТ — пакет, конфиг и запуск zramswap; любая ошибка видна по коду возврата
@@ -154,7 +154,7 @@ _mem_remove_all() {
 submenu_memory() {
     while true; do
         show_banner
-        print_submenu_header "$(tr_text GROUP_MEMORY)"
+        ui_header "$(tr_text GROUP_SETTINGS)" "$(tr_text GROUP_MEMORY)"
 
         local ram_kb; ram_kb=$(grep MemTotal /proc/meminfo 2>/dev/null | awk '{print $2}')
         local ram_mb=$(( ${ram_kb:-0} / 1024 ))
@@ -167,31 +167,29 @@ submenu_memory() {
 
         echo -e "  ${DIM}RAM: ${GREEN}${ram_gb} GB (${ram_mb} MB)${NC}  |  Swap: $(_mem_swap_status)"
         echo
-        echo -e "  ${YELLOW}1)${NC} $(tr_text MEM_HYBRID)"
+        ui_item 1 "$(tr_text MEM_HYBRID)"
         echo -e "$(tr_text L_MEMORY_032 "${rec_zram}" "${rec_swap}")"
-        echo -e "  ${YELLOW}2)${NC} $(tr_text MEM_ZRAM_ONLY)"
-        echo -e "  ${YELLOW}3)${NC} $(tr_text MEM_SWAP_ONLY)"
-        echo -e "  ${DIM}──────────────────────────────${NC}"
-        echo -e "  ${YELLOW}4)${NC} $(tr_text MEM_REMOVE_ALL)"
-        echo -e "  ${YELLOW}5)${NC} $(tr_text MEM_SHOW_STATUS)"
-        echo -e "  ${YELLOW}6)${NC} $(tr_text MEM_INSTRUCTIONS)"
-        echo
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
-        echo
+        ui_item 2 "$(tr_text MEM_ZRAM_ONLY)"
+        ui_item 3 "$(tr_text MEM_SWAP_ONLY)"
+        ui_rule
+        ui_item 4 "$(tr_text MEM_REMOVE_ALL)"
+        ui_item 5 "$(tr_text MEM_SHOW_STATUS)"
+        ui_item 6 "$(tr_text MEM_INSTRUCTIONS)"
+        ui_back
         read -rp "> " choice || exit 0
         case $choice in
-            1) show_banner; _mem_install_hybrid; read -rp "$(tr_text PRESS_ENTER)" ;;
+            1) show_banner; _mem_install_hybrid; ui_pause ;;
             2) show_banner
                echo -e "${YELLOW}$(tr_text MEM_ZRAM_PERCENT)${NC}"
                read -rp "> " pct; pct=${pct:-60}
                [[ "$pct" =~ ^[1-9][0-9]*$ ]] || { echo -e "${RED}$(tr_text ERR_NUMBER)${NC}"; sleep 1; continue; }
-               _mem_install_zram "$pct"; read -rp "$(tr_text PRESS_ENTER)" ;;
+               _mem_install_zram "$pct"; ui_pause ;;
             3) show_banner
                echo -e "${YELLOW}$(tr_text MEM_SWAP_SIZE)${NC}"
                read -rp "> " sz; sz=${sz:-2}
                [[ "$sz" =~ ^[1-9][0-9]*$ ]] || { echo -e "${RED}$(tr_text ERR_NUMBER)${NC}"; sleep 1; continue; }
-               _mem_install_swap "$sz"; read -rp "$(tr_text PRESS_ENTER)" ;;
-            4) show_banner; _mem_remove_all; read -rp "$(tr_text PRESS_ENTER)" ;;
+               _mem_install_swap "$sz"; ui_pause ;;
+            4) show_banner; _mem_remove_all; ui_pause ;;
             5) _mem_show_status ;;
             6) _mem_show_instructions ;;
             0) break ;;

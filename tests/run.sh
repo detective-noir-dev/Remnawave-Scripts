@@ -98,7 +98,7 @@ if [ $rc -eq 0 ]; then ok "rollback"; else bad "rollback"; fi
 cyr=$(printf '[\320\321]')
 bad=$(for f in scripts.sh lib/*.sh; do LC_ALL=C grep -n "$cyr" "$f" | LC_ALL=C sed -e "s|^|$f:|"; done \
     | LC_ALL=C grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' \
-    | LC_ALL=C sed -e 's/[[:space:]]#[[:space:]].*$//' -e 's/\[YyДд\]//g' -e 's/"Русский"//g' \
+    | LC_ALL=C sed -e 's/[[:space:]]#[[:space:]].*$//' -e 's/\[YyДд\]//g' -e 's/|Д|д)/)/g' -e 's/"Русский"//g' \
     | LC_ALL=C grep "$cyr")
 if [ -z "$bad" ]; then ok "нет русских строк вне lang/"; else bad "русский текст вне lang/ (вынесите в словарь через tr_text):"; echo "$bad" | cut -c1-140; fi
 
@@ -123,6 +123,9 @@ if out=$(TMPU="$tmp/u" bash -u -c '
     port_apply open 70000 tcp; prc=$?   # 3 — неверный порт, 2 — нет файрвола (зависит от машины)
     [ "$prc" -eq 3 ] || [ "$prc" -eq 2 ]
 ' 2>&1); then ok "новые модули под set -u"; else bad "новые модули под set -u:"; echo "$out" | tail -5; fi
+
+# поведение: спиннер, UI-функции, тексты, обновление
+if bash tests/behaviour.sh; then ok "tests/behaviour.sh"; else bad "tests/behaviour.sh"; fi
 
 # 10. юнит-тесты на bats (если установлен)
 if command -v bats >/dev/null 2>&1; then

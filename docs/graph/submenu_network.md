@@ -2,12 +2,12 @@
 aliases: ["Меню 3 · Network & Ports"]
 tags: [rw-menu]
 тип: меню
-строка: 380
+строка: 372
 файл: lib/firewall.sh
 ---
 # Меню 3 · Network & Ports
 
-`submenu_network` · `lib/firewall.sh` L380
+`submenu_network` · `lib/firewall.sh` L372
 
 Тонкая обёртка: просто вызывает `port_management`.
 

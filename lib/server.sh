@@ -4,9 +4,7 @@
 
 # ====== СМЕНА SSH ПОРТА ======
 change_ssh_port() {
-    echo -e "${CYAN}╔════════════════════════════════════════════╗${NC}"
-    echo -e "${CYAN}║    🔑 $(tr_text SUB_SSH_PORT)${NC}"
-    echo -e "${CYAN}╚════════════════════════════════════════════╝${NC}"
+    ui_header "$(tr_text SUB_SSH_PORT)"
     echo
 
     local sshd_config="/etc/ssh/sshd_config"
@@ -25,15 +23,13 @@ change_ssh_port() {
 
     if ! [[ "$new_port" =~ ^[0-9]+$ ]] || [ "$new_port" -lt 1024 ] || [ "$new_port" -gt 65535 ]; then
         echo -e "${RED}❌ $(tr_text SSH_INVALID_PORT)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
-    echo -e "${YELLOW}$(tr_text SSH_CONFIRM) ${CYAN}${new_port}${YELLOW}? (y/n)${NC}"
-    read -r ans
-    if [[ ! "$ans" =~ ^[YyДд]$ ]]; then
+    if ! ui_confirm "${YELLOW}$(tr_text SSH_CONFIRM) ${CYAN}${new_port}${YELLOW}?${NC}"; then
         echo -e "${YELLOW}$(tr_text CANCEL_DEL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 0
     fi
 
@@ -41,7 +37,7 @@ change_ssh_port() {
     local sshd_backup="${sshd_config}.bak.$$" sshd_bin
     $SUDO cp -a "$sshd_config" "$sshd_backup" 2>/dev/null || {
         echo -e "${RED}❌ $(tr_text SSH_BACKUP_FAIL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     }
 
@@ -51,7 +47,7 @@ change_ssh_port() {
             $SUDO cp -a "$sshd_backup" "$sshd_config" 2>/dev/null
             $SUDO rm -f "$sshd_backup"
             echo -e "${RED}❌ $(tr_text SSH_CONFIG_INVALID)${NC}"
-            read -rp "$(tr_text PRESS_ENTER)"
+            ui_pause
             return 1
         }
     elif grep -qE "^#Port " "$sshd_config" 2>/dev/null; then
@@ -59,7 +55,7 @@ change_ssh_port() {
             $SUDO cp -a "$sshd_backup" "$sshd_config" 2>/dev/null
             $SUDO rm -f "$sshd_backup"
             echo -e "${RED}❌ $(tr_text SSH_CONFIG_INVALID)${NC}"
-            read -rp "$(tr_text PRESS_ENTER)"
+            ui_pause
             return 1
         }
     else
@@ -67,7 +63,7 @@ change_ssh_port() {
             $SUDO cp -a "$sshd_backup" "$sshd_config" 2>/dev/null
             $SUDO rm -f "$sshd_backup"
             echo -e "${RED}❌ $(tr_text SSH_CONFIG_INVALID)${NC}"
-            read -rp "$(tr_text PRESS_ENTER)"
+            ui_pause
             return 1
         }
     fi
@@ -78,7 +74,7 @@ change_ssh_port() {
         echo -e "${RED}❌ $(tr_text SSH_CONFIG_INVALID)${NC}"
         $SUDO cp -a "$sshd_backup" "$sshd_config" 2>/dev/null
         $SUDO rm -f "$sshd_backup"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
     # Открываем новый порт в firewall
@@ -104,7 +100,7 @@ change_ssh_port() {
         $SUDO cp -a "$sshd_backup" "$sshd_config" 2>/dev/null
         $SUDO rm -f "$sshd_backup"
         echo -e "${RED}❌ $(tr_text SSH_FIREWALL_FAIL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
@@ -125,7 +121,7 @@ change_ssh_port() {
     fi
 
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== SSH КЛЮЧИ И АУТЕНТИФИКАЦИЯ ======
@@ -175,7 +171,7 @@ show_ssh_config() {
 
     if ! $SUDO test -f "$sshd_config"; then
         echo -e "${RED}❌ $(tr_text SSH_CONFIG_READ_FAIL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
@@ -195,13 +191,13 @@ show_ssh_config() {
     fi
     if [ -z "$editor" ]; then
         echo -e "${RED}❌ $(tr_text SSH_EDITOR_NOT_FOUND)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
     if ! $SUDO cp -a "$sshd_config" "$sshd_backup"; then
         echo -e "${RED}❌ $(tr_text SSH_BACKUP_FAIL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
@@ -216,7 +212,7 @@ show_ssh_config() {
         $SUDO cp -a "$sshd_backup" "$sshd_config"
         $SUDO rm -f "$sshd_backup"
         echo -e "${RED}❌ $(tr_text SSH_CONFIG_EDIT_FAIL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
@@ -225,7 +221,7 @@ show_ssh_config() {
         $SUDO cp -a "$sshd_backup" "$sshd_config"
         $SUDO rm -f "$sshd_backup"
         echo -e "${RED}❌ $(tr_text SSH_CONFIG_INVALID)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
@@ -234,13 +230,13 @@ show_ssh_config() {
         _ssh_restart_service
         $SUDO rm -f "$sshd_backup"
         echo -e "${RED}❌ $(tr_text SSH_CONFIG_RESTART_FAIL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
     $SUDO rm -f "$sshd_backup"
     echo -e "${GREEN}✅ $(tr_text SSH_CONFIG_SAVED)${NC}"
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 add_ssh_ed25519_key() {
@@ -250,7 +246,7 @@ add_ssh_ed25519_key() {
 
     if [ -z "$home_dir" ] || [ ! -d "$home_dir" ]; then
         echo -e "${RED}❌ $(tr_text SSH_USER_HOME_FAIL "$target_user")${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
@@ -260,13 +256,13 @@ add_ssh_ed25519_key() {
 
     if ! printf '%s\n' "$public_key" | awk 'NF >= 2 && $1 == "ssh-ed25519" && $2 ~ /^[A-Za-z0-9+\/=]+$/ { found = 1 } END { exit !found }'; then
         echo -e "${RED}❌ $(tr_text SSH_KEY_INVALID)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
     if ! printf '%s\n' "$public_key" | ssh-keygen -lf - >/dev/null 2>&1; then
         echo -e "${RED}❌ $(tr_text SSH_KEY_INVALID)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
@@ -277,24 +273,22 @@ add_ssh_ed25519_key() {
         public_key_data=$(printf '%s\n' "$public_key" | awk '{print $2}')
         if $SUDO awk -v key_data="$public_key_data" '$1 == "ssh-ed25519" && $2 == key_data { found = 1 } END { exit !found }' "$auth_keys"; then
             echo -e "${GREEN}$(tr_text SSH_KEY_ALREADY_PRESENT)${NC}"
-            read -rp "$(tr_text PRESS_ENTER)"
+            ui_pause
             return 0
         fi
     fi
     if [ "$key_count" -gt 0 ]; then
         echo -e "${YELLOW}$(tr_text SSH_KEY_EXISTS "$key_count")${NC}"
-        echo -e "${YELLOW}$(tr_text SSH_KEY_REPLACE_CONFIRM)${NC}"
-        read -r ans
-        if [[ ! "$ans" =~ ^[YyДд]$ ]]; then
+        if ! ui_confirm "${YELLOW}$(tr_text SSH_KEY_REPLACE_CONFIRM)${NC}"; then
             echo -e "${YELLOW}$(tr_text CANCEL_DEL)${NC}"
-            read -rp "$(tr_text PRESS_ENTER)"
+            ui_pause
             return 0
         fi
     fi
 
     if ! $SUDO install -d -m 700 -o "$target_user" -g "$(id -gn "$target_user")" "$home_dir/.ssh"; then
         echo -e "${RED}❌ $(tr_text SSH_KEY_ADD_FAIL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
@@ -308,7 +302,7 @@ add_ssh_ed25519_key() {
         else
             rm -f "$tmp_keys"
             echo -e "${RED}❌ $(tr_text SSH_KEY_ADD_FAIL)${NC}"
-            read -rp "$(tr_text PRESS_ENTER)"
+            ui_pause
             return 1
         fi
     # без перевода строки в конце файла новый ключ склеился бы с последним и испортил оба
@@ -320,11 +314,11 @@ add_ssh_ed25519_key() {
         echo -e "${GREEN}✅ $(tr_text SSH_KEY_ADDED)${NC}"
     else
         echo -e "${RED}❌ $(tr_text SSH_KEY_ADD_FAIL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 disable_ssh_password_auth() {
@@ -343,7 +337,7 @@ disable_ssh_password_auth() {
             && printf '%s\n' "$effective_auth" | grep -qx 'kbdinteractiveauthentication no' \
             && [ "$legacy_header" = no ]; then
             echo -e "${GREEN}$(tr_text SSH_PASSWORD_ALREADY_DISABLED)${NC}"
-            read -rp "$(tr_text PRESS_ENTER)"
+            ui_pause
             return 0
         fi
         if printf '%s\n' "$effective_auth" | grep -qx 'passwordauthentication no'; then
@@ -360,16 +354,14 @@ disable_ssh_password_auth() {
     fi
     if [ "$key_count" -eq 0 ]; then
         echo -e "${RED}❌ $(tr_text SSH_PASSWORD_NO_KEY "$target_user")${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
     echo -e "${RED}$(tr_text SSH_PASSWORD_WARN)${NC}"
-    echo -e "${YELLOW}$(tr_text SSH_PASSWORD_CONFIRM)${NC}"
-    read -r ans
-    if [[ ! "$ans" =~ ^[YyДд]$ ]]; then
+    if ! ui_confirm "${YELLOW}$(tr_text SSH_PASSWORD_CONFIRM)${NC}"; then
         echo -e "${YELLOW}$(tr_text CANCEL_DEL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 0
     fi
 
@@ -386,7 +378,7 @@ disable_ssh_password_auth() {
                 $SUDO rm -f "$config_backup"
             done
             echo -e "${RED}❌ $(tr_text SSH_BACKUP_FAIL)${NC}"
-            read -rp "$(tr_text PRESS_ENTER)"
+            ui_pause
             return 1
         fi
         config_backups+=("$config_backup")
@@ -428,7 +420,7 @@ disable_ssh_password_auth() {
                 $SUDO rm -f "$config_backup"
             done
             echo -e "${RED}❌ $(tr_text SSH_CONFIG_INVALID)${NC}"
-            read -rp "$(tr_text PRESS_ENTER)"
+            ui_pause
             return 1
         fi
         rm -f "$config_tmp"
@@ -444,13 +436,13 @@ disable_ssh_password_auth() {
         _ssh_restart_service
         for config_backup in "${config_backups[@]}"; do $SUDO rm -f "$config_backup"; done
         echo -e "${RED}❌ $(tr_text SSH_PASSWORD_FAIL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
     for config_backup in "${config_backups[@]}"; do $SUDO rm -f "$config_backup"; done
     echo -e "${GREEN}✅ $(tr_text SSH_PASSWORD_DISABLED)${NC}"
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 install_zapret() {
@@ -464,5 +456,5 @@ install_zapret() {
         echo -e "${RED}❌ $(tr_text ZAPRET_FAIL)${NC}"
     fi
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }

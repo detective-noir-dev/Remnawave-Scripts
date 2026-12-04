@@ -2,12 +2,12 @@
 aliases: ["Обновление системных пакетов"]
 tags: [rw-func]
 тип: действие
-строка: 141
+строка: 160
 файл: lib/maintenance.sh
 ---
 # Обновление системных пакетов
 
-`apt_update_upgrade` · `lib/maintenance.sh` L141
+`apt_update_upgrade` · `lib/maintenance.sh` L160
 
 `apt update` и затем `apt-get upgrade -y --with-new-pkgs` под спиннером, вывод скрыт; диалоги debconf/dpkg отключены (изменённые конфиги сохраняются). Каждый шаг проверяется отдельно. Перед стартом — подтверждение.
 

@@ -145,13 +145,13 @@ _dante_write_conf() {
 # ====== УСТАНОВКА / НАСТРОЙКА ======
 _dante_install() {
     show_banner
-    print_submenu_header "$(tr_text SUB_DANTE_SUBMENU)"
+    ui_header "$(tr_text SUB_DANTE_SUBMENU)"
     echo
 
     if ! _dante_installed; then
         run_step "$(tr_text L_DANTE_INSTALLING)" \
             pkg_install_any dante-server dante || {
-            read -rp "$(tr_text PRESS_ENTER)"; return 1; }
+            ui_pause; return 1; }
     fi
 
     local iface port
@@ -161,7 +161,7 @@ _dante_install() {
     iface=${ans:-${iface:-ens3}}
     ip link show "$iface" >/dev/null 2>&1 || {
         echo -e "${RED}$(tr_text L_DANTE_IFACE_BAD) $iface${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"; return 1; }
+        ui_pause; return 1; }
 
     while true; do
         echo -e "${CYAN}$(tr_text L_DANTE_PORT_PROMPT) [1080]:${NC}"
@@ -172,12 +172,12 @@ _dante_install() {
     done
     if ss -tln "sport = :$port" 2>/dev/null | grep -q LISTEN && [ "$port" != "$(_dante_port)" ]; then
         echo -e "${RED}$(tr_text L_DANTE_PORT_BUSY)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"; return 1
+        ui_pause; return 1
     fi
 
     _dante_ask_ips || {
         echo -e "${YELLOW}$(tr_text CANCEL_DEL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"; return 0; }
+        ui_pause; return 0; }
 
     # старые порт и IP читаем до перезаписи конфига
     local old_port old_ip old_ips
@@ -185,14 +185,14 @@ _dante_install() {
 
     # если новый конфиг не прошёл проверку, правила работающего прокси не трогаем
     _dante_write_conf "$port" "$iface" "${DANTE_IPS[@]}" || {
-        read -rp "$(tr_text PRESS_ENTER)"; return 1; }
+        ui_pause; return 1; }
 
     # снимаем старые правила фаервола при повторной настройке
     if [ -n "$old_port" ]; then
         for old_ip in $old_ips; do
             _dante_fw del "$old_ip" "$old_port" || {
                 echo -e "${RED}❌ $(tr_text L_DANTE_FW_FAIL)${NC}"
-                read -rp "$(tr_text PRESS_ENTER)"; return 1; }
+                ui_pause; return 1; }
         done
     fi
 
@@ -200,7 +200,7 @@ _dante_install() {
     for ip in "${DANTE_IPS[@]}"; do
         _dante_fw add "$ip" "$port" || {
             echo -e "${RED}❌ $(tr_text L_DANTE_FW_FAIL)${NC}"
-            read -rp "$(tr_text PRESS_ENTER)"; return 1; }
+            ui_pause; return 1; }
     done
     run_step "$(tr_text L_DANTE_FW_LABEL)" true
 
@@ -209,16 +209,16 @@ _dante_install() {
 
     echo
     _dante_print_summary
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== СМЕНА РАЗРЕШЁННЫХ IP ======
 _dante_change_ips() {
     show_banner
-    print_submenu_header "$(tr_text L_DANTE_IP_CHANGE_HDR)"
+    ui_header "$(tr_text L_DANTE_IP_CHANGE_HDR)"
     _dante_installed && [ -f "$DANTE_CONF" ] || {
         echo -e "${YELLOW}$(tr_text L_DANTE_NOT_CONFIGURED)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"; return 1; }
+        ui_pause; return 1; }
 
     local port iface old
     port=$(_dante_port); iface=$(_dante_conf_iface)
@@ -226,25 +226,25 @@ _dante_change_ips() {
     echo
     _dante_ask_ips || {
         echo -e "${YELLOW}$(tr_text CANCEL_DEL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"; return 0; }
+        ui_pause; return 0; }
 
     local old_ips
     old_ips=$(_dante_ips)
     _dante_write_conf "$port" "$iface" "${DANTE_IPS[@]}" || {
-        read -rp "$(tr_text PRESS_ENTER)"; return 1; }
+        ui_pause; return 1; }
     for old in $old_ips; do
         _dante_fw del "$old" "$port" || {
             echo -e "${RED}❌ $(tr_text L_DANTE_FW_FAIL)${NC}"
-            read -rp "$(tr_text PRESS_ENTER)"; return 1; }
+            ui_pause; return 1; }
     done
     for old in "${DANTE_IPS[@]}"; do
         _dante_fw add "$old" "$port" || {
             echo -e "${RED}❌ $(tr_text L_DANTE_FW_FAIL)${NC}"
-            read -rp "$(tr_text PRESS_ENTER)"; return 1; }
+            ui_pause; return 1; }
     done
     run_step "$(tr_text L_DANTE_RESTART)" $SUDO systemctl restart danted
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== СТАТУС ======
@@ -291,7 +291,7 @@ _dante_print_summary() {
 
 _dante_status() {
     show_banner
-    print_submenu_header "$(tr_text L_DANTE_STATUS_HDR)"
+    ui_header "$(tr_text L_DANTE_STATUS_HDR)"
     if ! _dante_installed; then
         echo -e "${YELLOW}$(tr_text L_DANTE_NOT_INSTALLED)${NC}"
     else
@@ -309,7 +309,7 @@ _dante_status() {
         fi
     fi
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== УДАЛЕНИЕ ======
@@ -317,11 +317,10 @@ _dante_remove() {
     show_banner
     _dante_installed || {
         echo -e "${YELLOW}$(tr_text L_DANTE_NOT_INSTALLED)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"; return 0; }
-    read -rp "$(tr_text L_DANTE_REMOVE_CONFIRM)" ans
-    [[ "$ans" =~ ^[YyДд]$ ]] || {
+        ui_pause; return 0; }
+    ui_confirm "$(tr_text L_DANTE_REMOVE_CONFIRM)" || {
         echo -e "${YELLOW}$(tr_text CANCEL_DEL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"; return 0; }
+        ui_pause; return 0; }
 
     local port ip
     port=$(_dante_port)
@@ -329,30 +328,29 @@ _dante_remove() {
         for ip in $(_dante_ips); do
             _dante_fw del "$ip" "$port" || {
                 echo -e "${RED}❌ $(tr_text L_DANTE_FW_FAIL)${NC}"
-                read -rp "$(tr_text PRESS_ENTER)"; return 1; }
+                ui_pause; return 1; }
         done
     fi
     $SUDO systemctl disable --now danted >/dev/null 2>&1
     run_step "$(tr_text L_DANTE_REMOVING)" \
         pkg_remove_any dante-server dante
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== ПОДМЕНЮ ======
 submenu_dante() {
     while true; do
         show_banner
-        print_submenu_header "$(tr_text SUB_DANTE_SUBMENU)"
-        echo -e "  ${YELLOW}1)${NC} $(tr_text L_DANTE_M1)"
-        echo -e "  ${YELLOW}2)${NC} $(tr_text L_DANTE_M2)"
-        echo -e "  ${YELLOW}3)${NC} $(tr_text L_DANTE_M3)"
-        echo -e "  ${YELLOW}4)${NC} $(tr_text L_DANTE_M4)"
-        echo -e "  ${YELLOW}5)${NC} $(tr_text L_DANTE_M5)"
-        echo -e "  ${RED}6)${NC} $(tr_text L_DANTE_M6)"
-        echo
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
-        echo
+        ui_header "$(tr_text GROUP_SERVER)" "$(tr_text SUB_DANTE_SUBMENU)"
+        ui_service danted
+        ui_item 1 "$(tr_text L_DANTE_M1)"
+        ui_item 2 "$(tr_text L_DANTE_M2)"
+        ui_item 3 "$(tr_text L_DANTE_M3)"
+        ui_item 4 "$(tr_text L_DANTE_M4)"
+        ui_item 5 "$(tr_text L_DANTE_M5)"
+        ui_item 6 "$(tr_text L_DANTE_M6)" danger
+        ui_back
         read -rp "> " choice || exit 0
         case $choice in
             1) _dante_install ;;
@@ -361,10 +359,10 @@ submenu_dante() {
             4) show_banner
                run_step "$(tr_text L_DANTE_RESTART)" $SUDO systemctl restart danted
                echo; _dante_bind_state; echo
-               read -rp "$(tr_text PRESS_ENTER)" ;;
+               ui_pause ;;
             5) show_banner
                $SUDO journalctl --no-pager -n 50 -u danted
-               echo; read -rp "$(tr_text PRESS_ENTER)" ;;
+               echo; ui_pause ;;
             6) _dante_remove ;;
             0) break ;;
             *) echo -e "${RED}$(tr_text ERR_CHOICE)${NC}"; sleep 1 ;;

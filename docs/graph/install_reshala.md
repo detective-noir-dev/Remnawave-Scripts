@@ -2,12 +2,12 @@
 aliases: ["Reshala"]
 tags: [rw-func]
 тип: действие
-строка: 35
+строка: 33
 файл: lib/thirdparty.sh
 ---
 # Reshala
 
-`install_reshala` · `lib/thirdparty.sh` L35
+`install_reshala` · `lib/thirdparty.sh` L33
 
 Скачивает `install.sh` проекта DonMatteoVPN/Reshala-Remnawave-Bedolaga во временный файл (`wget`), выполняет, подгружает `~/.bashrc` и запускает команду `reshala`.
 

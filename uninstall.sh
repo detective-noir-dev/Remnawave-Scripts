@@ -11,7 +11,8 @@ echo "  🗑️  Remnawave Scripts Uninstaller"
 echo "====================================="
 
 # ✅ Подтверждение
-read -rp "Удалить rw-scripts и все его файлы? (y/n): " confirm
+printf 'Удалить rw-scripts и все его файлы? (\e[32my\e[0m/\e[31mn\e[0m): '
+read -r confirm
 if [[ ! "$confirm" =~ ^[YyДд]$ ]]; then
     echo "❌ Отмена удаления."
     exit 0

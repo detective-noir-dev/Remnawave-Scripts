@@ -146,27 +146,25 @@ open_port() {
     
     if [ "$firewall" = "none" ]; then
         echo -e "$(tr_text L_FIREWALL_005)"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
     
-    echo -e "${CYAN}╔═══════════════════════════════════════╗${NC}"
-    echo -e "$(tr_text L_FIREWALL_006)"
-    echo -e "${CYAN}╚═══════════════════════════════════════╝${NC}"
+    ui_header "$(tr_text L_FIREWALL_006)"
     echo
     read -rp "$(tr_text L_FIREWALL_007)" port
     
     if ! [[ "$port" =~ ^[0-9]+$ ]] || [ "$port" -lt 1 ] || [ "$port" -gt 65535 ]; then
         echo -e "$(tr_text L_FIREWALL_008)"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
     
     echo
     echo "$(tr_text L_FIREWALL_009)"
-    echo -e "${YELLOW}1)${NC} TCP"
-    echo -e "${YELLOW}2)${NC} UDP"
-    echo -e "$(tr_text L_FIREWALL_010)"
+    ui_item 1 TCP
+    ui_item 2 UDP
+    ui_item 3 "$(tr_text L_FIREWALL_010)"
     read -rp "> " proto_choice
     
     case $proto_choice in
@@ -186,7 +184,7 @@ open_port() {
     else
         echo -e "$(tr_text L_FIREWALL_036 "$port")"
     fi
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 close_port() {
@@ -194,7 +192,7 @@ close_port() {
     
     if [ "$firewall" = "none" ]; then
         echo -e "$(tr_text L_FIREWALL_005)"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
     
@@ -204,7 +202,7 @@ close_port() {
     
     if [ ! -s "$PORTS_FILE" ] || [ "$(cat "$PORTS_FILE")" = "[]" ]; then
         echo -e "$(tr_text L_FIREWALL_015)"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 0
     fi
     
@@ -231,7 +229,7 @@ close_port() {
     else
         echo -e "$(tr_text L_FIREWALL_037 "$port")"
     fi
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 edit_port() {
@@ -240,7 +238,7 @@ edit_port() {
     list_ports
     
     if [ ! -s "$PORTS_FILE" ] || [ "$(cat "$PORTS_FILE")" = "[]" ]; then
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 0
     fi
     
@@ -260,7 +258,7 @@ edit_port() {
     
     if [ -z "$exists" ]; then
         echo -e "$(tr_text L_FIREWALL_021)"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
     
@@ -269,13 +267,11 @@ edit_port() {
     
     [ -n "$new_description" ] && edit_port_description "$port" "$protocol" "$new_description"
     echo -e "$(tr_text L_FIREWALL_024)"
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 list_ports() {
-    echo -e "${CYAN}╔═══════════════════════════════════════════════════════════╗${NC}"
-    echo -e "$(tr_text L_FIREWALL_025)"
-    echo -e "${CYAN}╚═══════════════════════════════════════════════════════════╝${NC}"
+    ui_header "$(tr_text L_FIREWALL_025)"
     
     init_ports_file
     
@@ -320,9 +316,7 @@ list_ports() {
 show_firewall_status() {
     local firewall=$(detect_firewall)
     
-    echo -e "${CYAN}╔═══════════════════════════════════════╗${NC}"
-    echo -e "$(tr_text L_FIREWALL_029)"
-    echo -e "${CYAN}╚═══════════════════════════════════════╝${NC}"
+    ui_header "$(tr_text L_FIREWALL_029)"
     echo
     
     case $firewall in
@@ -345,30 +339,28 @@ show_firewall_status() {
     esac
     
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # Подменю управления портами
 port_management() {
     while true; do
         show_banner
-        print_submenu_header "$(tr_text SUB_PORTS)"
+        ui_header "$(tr_text GROUP_PORTS)" "$(tr_text SUB_PORTS)"
         
-        echo -e "$(tr_text L_FIREWALL_031)"
-        echo -e "$(tr_text L_FIREWALL_032)"
-        echo -e "$(tr_text L_FIREWALL_033)"
-        echo -e "$(tr_text L_FIREWALL_034)"
-        echo -e "$(tr_text L_FIREWALL_035)"
-        echo
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
-        echo
+        ui_item 1 "$(tr_text L_FIREWALL_031)"
+        ui_item 2 "$(tr_text L_FIREWALL_032)"
+        ui_item 3 "$(tr_text L_FIREWALL_033)"
+        ui_item 4 "$(tr_text L_FIREWALL_034)"
+        ui_item 5 "$(tr_text L_FIREWALL_035)"
+        ui_back
         read -rp "> " choice || exit 0
         
         case $choice in
             1) show_banner; open_port ;;
             2) show_banner; close_port ;;
             3) show_banner; edit_port ;;
-            4) show_banner; list_ports; echo; read -rp "$(tr_text PRESS_ENTER)" ;;
+            4) show_banner; list_ports; echo; ui_pause ;;
             5) show_banner; show_firewall_status ;;
             0) break ;;
             *) echo -e "${RED}$(tr_text ERR_CHOICE)${NC}"; sleep 1 ;;

@@ -2,12 +2,12 @@
 aliases: ["Очистка /tmp"]
 tags: [rw-helper]
 тип: внутренняя функция
-строка: 79
+строка: 78
 файл: lib/cleaner.sh
 ---
 # Очистка /tmp
 
-`_do_clean_tmp` · `lib/cleaner.sh` L79
+`_do_clean_tmp` · `lib/cleaner.sh` L78
 
 Удаляет `/tmp/*`, `/var/tmp/*` и `~/.cache/*`.
 

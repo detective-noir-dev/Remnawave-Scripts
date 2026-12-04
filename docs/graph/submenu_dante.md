@@ -34,7 +34,7 @@ tags: [rw-menu]
 При установке и смене IP старые правила снимаются только после того, как новый конфиг прошёл проверку.
 
 ## Использует (общие хелперы)
-`show_banner`, `print_submenu_header`, `run_step`, `pkg_install_any`, `pkg_remove_any`,
+`show_banner`, `ui_header`, `run_step`, `pkg_install_any`, `pkg_remove_any`,
 `detect_firewall`, `tr_text`, `$SUDO`, `$DANTE_CONF` (=/etc/danted.conf),
 `_DASH_EXT_IP` (кэш внешнего IP из menus.sh)
 

@@ -12,17 +12,17 @@ _UPDATE_CHECKED=0
 submenu_server() {
     while true; do
         show_banner
-        print_submenu_header "$(tr_text GROUP_SERVER)"
+        ui_header "$(tr_text GROUP_SERVER)"
 
-        echo -e "  ${YELLOW}1)${NC} $(tr_text SUB_SSH_PORT)"
-        echo -e "  ${YELLOW}2)${NC} $(tr_text SUB_SSH_KEY)"
-        echo -e "  ${RED}3)${NC} $(tr_text SUB_SSH_DISABLE_PASSWORD)"
-        echo -e "  ${YELLOW}4)${NC} $(tr_text SUB_SSH_CONFIG)"
-        echo -e "  ${YELLOW}5)${NC} $(tr_text SUB_ZAPRET)"
-        echo -e "  ${YELLOW}6)${NC} $(tr_text SUB_HY2_SUBMENU)"
-        echo -e "  ${YELLOW}7)${NC} $(tr_text SUB_WARP)"
-        echo -e "  ${YELLOW}8)${NC} $(tr_text SUB_DANTE)"
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
+        ui_item 1 "$(tr_text SUB_SSH_PORT)"
+        ui_item 2 "$(tr_text SUB_SSH_KEY)"
+        ui_item 3 "$(tr_text SUB_SSH_DISABLE_PASSWORD)" danger
+        ui_item 4 "$(tr_text SUB_SSH_CONFIG)"
+        ui_item 5 "$(tr_text SUB_ZAPRET)"
+        ui_item 6 "$(tr_text SUB_HY2_SUBMENU)"
+        ui_item 7 "$(tr_text SUB_WARP)"
+        ui_item 8 "$(tr_text SUB_DANTE)"
+        ui_back
         read -rp "> " choice || exit 0
 
         case $choice in
@@ -44,19 +44,19 @@ submenu_server() {
 submenu_maintenance() {
     while true; do
         show_banner
-        print_submenu_header "$(tr_text GROUP_SETTINGS)"
+        ui_header "$(tr_text GROUP_SETTINGS)"
 
-        echo -e "  ${YELLOW}1)${NC} $(tr_text SUB_UPDATE)"
-        echo -e "  ${YELLOW}2)${NC} $(tr_text SUB_APT_UPDATE)"
-        echo -e "  ${YELLOW}3)${NC} $(tr_text GROUP_CLEANER)"
+        ui_item 1 "$(tr_text SUB_UPDATE)"
+        ui_item 2 "$(tr_text SUB_APT_UPDATE)"
+        ui_item 3 "$(tr_text GROUP_CLEANER)"
         echo -e "      ${DIM}$(tr_text HINT_CLEANER)${NC}"
-        echo -e "  ${YELLOW}4)${NC} $(tr_text GROUP_MEMORY)"
+        ui_item 4 "$(tr_text GROUP_MEMORY)"
         echo -e "      ${DIM}$(tr_text HINT_MEMORY)${NC}"
-        echo -e "  ${YELLOW}5)${NC} $(tr_text GROUP_SCANNER)"
+        ui_item 5 "$(tr_text GROUP_SCANNER)"
         echo -e "      ${DIM}$(tr_text HINT_SCANNER)${NC}"
-        echo -e "  ${YELLOW}6)${NC} $(tr_text SUB_ROLLBACK)"
-        echo -e "  ${RED}7)${NC} $(tr_text SUB_DELETE)"
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
+        ui_item 6 "$(tr_text SUB_ROLLBACK)"
+        ui_item 7 "$(tr_text SUB_DELETE)" danger
+        ui_back
         read -rp "> " choice || exit 0
 
         case $choice in
@@ -66,7 +66,7 @@ submenu_maintenance() {
             4) submenu_memory ;;
             5) submenu_scanner ;;
             6) show_banner; rollback_update && exec "$SCRIPT_PATH"
-               read -rp "$(tr_text PRESS_ENTER)" ;;
+               ui_pause ;;
             7) show_banner; delete_self ;;
             0) break ;;
             *) echo -e "${RED}$(tr_text ERR_CHOICE)${NC}"; sleep 1 ;;
@@ -79,16 +79,11 @@ show_dashboard() {
 
     # ── Сбор данных ──
     local os_name kernel uptime_str users_count
-    local cpu_model cpu_cores cpu_pct
+    local cpu_cores cpu_pct
     local ram_pct ram_used_g ram_total_g
     local disk_pct disk_used disk_total disk_type lang_display
 
-    # OS / Kernel
-    if [ -f /etc/os-release ]; then
-        os_name=$(. /etc/os-release 2>/dev/null && echo "${PRETTY_NAME:-Linux}")
-    else
-        os_name="$(uname -s)"
-    fi
+    os_name=$(_sys_os)
     kernel=$(uname -r | cut -d'-' -f1)
 
     # Аптайм + активные сессии
@@ -96,25 +91,9 @@ show_dashboard() {
     users_count=$(who 2>/dev/null | wc -l || echo "1")
 
     # Виртуализация (кэш на сессию)
-    if [ -z "$_DASH_VIRT" ]; then
-        if command -v systemd-detect-virt >/dev/null 2>&1; then
-            local _vt; _vt=$(systemd-detect-virt 2>/dev/null || echo "unknown")
-            case "$_vt" in
-                kvm|qemu)  _DASH_VIRT="KVM" ;;
-                lxc)       _DASH_VIRT="LXC" ;;
-                openvz)    _DASH_VIRT="OpenVZ" ;;
-                none)      _DASH_VIRT="bare metal" ;;
-                *)         _DASH_VIRT="${_vt}" ;;
-            esac
-        else
-            _DASH_VIRT="N/A"
-        fi
-    fi
+    [ -n "$_DASH_VIRT" ] || _DASH_VIRT=$(_sys_virt)
 
     # CPU
-    cpu_model=$(grep -m1 "model name" /proc/cpuinfo 2>/dev/null \
-        | sed 's/.*: //;s/(R)//g;s/(TM)//g;s/  */ /g;s/ @.*//;s/^ //;s/ $//' \
-        || echo "N/A")
     cpu_cores=$(nproc 2>/dev/null || echo "1")
     local _load; _load=$(cut -d' ' -f1 /proc/loadavg 2>/dev/null || echo "0")
     cpu_pct=$(awk "BEGIN{v=($_load/${cpu_cores:-1})*100;if(v>100)v=100;printf\"%d\",v}" 2>/dev/null || echo "0")
@@ -210,17 +189,13 @@ show_main_menu() {
             _UPDATE_CHECKED=1
         fi
 
-        _mi() {
-            echo -e "  ${DIM}[${NC}${BOLD}${YELLOW}$1${NC}${DIM}]${NC} $2"
-            [ -n "${3:-}" ] && echo -e "      ${DIM}$3${NC}"
-        }
-        _mi 1 "$(tr_text GROUP_ID_FLAGS)"   "$(tr_text HINT_ID_FLAGS)"
-        _mi 2 "$(tr_text GROUP_MONITOR)"    "$(tr_text HINT_MONITOR)"
-        _mi 3 "$(tr_text GROUP_PORTS)"      "$(tr_text HINT_PORTS)"
-        _mi 4 "$(tr_text GROUP_SETTINGS)"   "$(tr_text HINT_SETTINGS)"
-        _mi 5 "$(tr_text GROUP_SERVER)"     "$(tr_text HINT_SERVER)"
-        _mi 6 "$(tr_text GROUP_THIRDPARTY)" "$(tr_text HINT_THIRDPARTY)"
-        echo -e "  ${DIM}[0] $(tr_text MENU_EXIT)${NC}"
+        ui_item 1 "$(tr_text GROUP_ID_FLAGS)" "" "$(tr_text HINT_ID_FLAGS)"
+        ui_item 2 "$(tr_text GROUP_MONITOR)" "" "$(tr_text HINT_MONITOR)"
+        ui_item 3 "$(tr_text GROUP_PORTS)" "" "$(tr_text HINT_PORTS)"
+        ui_item 4 "$(tr_text GROUP_SETTINGS)" "" "$(tr_text HINT_SETTINGS)"
+        ui_item 5 "$(tr_text GROUP_SERVER)" "" "$(tr_text HINT_SERVER)"
+        ui_item 6 "$(tr_text GROUP_THIRDPARTY)" "" "$(tr_text HINT_THIRDPARTY)"
+        ui_item 0 "$(tr_text MENU_EXIT)"
         echo -e "  ${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 
         read -rp "  > " choice || exit 0

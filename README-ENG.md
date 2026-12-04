@@ -2,7 +2,7 @@
 
 🇷🇺 [Русская версия](README.md) (main document)
 
-![version](https://img.shields.io/badge/version-1.12.9-blue)
+![version](https://img.shields.io/badge/version-1.13.0-blue)
 ![made-with-bash](https://img.shields.io/badge/made%20with-bash-green)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
@@ -11,6 +11,12 @@ Remnawave-Scripts is a Bash script with an interactive menu for setting up and m
 ---
 
 ## 🆕 What's new
+
+**1.13.0 — consistent interface and safer updates**
+- All menus share one style; submenus show where you are and whether the service is running.
+- `(y/n)` prompts are highlighted: green `y`, red `n`.
+- System information no longer needs neofetch, and fewer messages are left untranslated.
+- Updates download files from the release tag and verify their checksums.
 
 **1.12.9 — major bug-fix release**
 - Disabling SSH password login works again.
@@ -44,7 +50,7 @@ rw-scripts
 
 The installer asks for a language on the first run. If `~/.local/bin` was not in your `PATH`, open a new terminal after installation.
 
-**Updating:** menu item `4 → 1`. The previous version is saved before an update; go back to it with `4 → 6` or `rw-scripts rollback`.
+**Updating:** menu item `4 → 1`. Files are taken from the release tag and checked against `SHA256SUMS`. The previous version is saved before an update; go back to it with `4 → 6` or `rw-scripts rollback`.
 
 ---
 
@@ -53,7 +59,7 @@ The installer asks for a language on the first run. If `~/.local/bin` was not in
 | # | Group | Content |
 |---|-------|---------|
 | 1 | 🆔 Short ID & Country Flags | Generate shorts_id, get a country's emoji flag and English name |
-| 2 | 📊 Resource Monitor | Memory, htop, system info (neofetch) |
+| 2 | 📊 Resource Monitor | Memory, htop, system info |
 | 3 | 🔐 Network & Ports | Open and close ports, descriptions, firewall status |
 | 4 | ⚙️ Maintenance | Update and rollback, system packages, cleanup, memory, scanner, uninstall |
 | 5 | 🖥️ Server Setup | SSH, zapret, Hysteria2, Cloudflare WARP, Dante |
@@ -178,7 +184,7 @@ Colors are turned off by the `NO_COLOR` variable, and automatically when output 
 
 - **OS:** Linux. The main target is Ubuntu and Debian with systemd. Memory management, package upgrade and WARP expect an `apt`-based system; other features may be incomplete on other systems.
 - **Required:** `bash`, `curl`.
-- **Installed when needed:** `jq` (ports), `xxd` (ID generation), `htop` and `neofetch` (monitor).
+- **Installed when needed:** `jq` (ports), `xxd` (ID generation), `htop` (monitor).
 - **For port management:** `ufw`, `firewalld` or `iptables`.
 
 CI tests the script on Ubuntu 22.04 and 24.04, Debian 12 and Alpine 3.20 (the Alpine job does not block the build).
@@ -226,6 +232,6 @@ If you find the project useful, give it a star on GitHub! 🌟
 
 ---
 
-**Version:** 1.12.9
-**Release Date:** November 2026
+**Version:** 1.13.0
+**Release Date:** December 2026
 **License:** MIT

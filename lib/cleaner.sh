@@ -27,7 +27,7 @@ _clean_run() {
         echo -e "$(tr_text L_CORE_003)"
     fi
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 _do_clean_apt() {
@@ -69,8 +69,7 @@ _do_clean_docker() {
         echo -e "${YELLOW}$(tr_text L_CLEANER_054)${NC}"
         return 0
     fi
-    read -rp "$(tr_text L_CLEANER_053)" ans
-    [[ "$ans" =~ ^[YyДд]$ ]] || return 0
+    ui_confirm "$(tr_text L_CLEANER_053)" || return 0
     echo -e "$(tr_text L_CLEANER_006)"
     $SUDO docker system prune -a --volumes -f
     $SUDO docker builder prune -a -f 2>/dev/null || true
@@ -108,7 +107,7 @@ _disk_inspector() {
     local dir=$1 mode=$2
     while true; do
         show_banner
-        print_submenu_header "📁 $dir"
+        ui_header "📁 $dir"
         echo
         [ "$mode" = "block" ] && echo -e "$(tr_text L_CLEANER_010)" && echo
         local i=1
@@ -126,9 +125,7 @@ _disk_inspector() {
             ((i++))
         done < <($SUDO du -sh "$dir"/* 2>/dev/null | sort -hr | head -15)
         [ $i -eq 1 ] && echo -e "$(tr_text L_CLEANER_011)"
-        echo
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
-        echo
+        ui_back
         read -rp "$(tr_text L_CLEANER_012)" sel
         [ "$sel" = "0" ] || [ -z "$sel" ] && return
         if [[ "$sel" =~ ^[0-9]+$ ]] && [ -n "${_di_paths[$sel]:-}" ]; then
@@ -137,18 +134,16 @@ _disk_inspector() {
                 _disk_inspector "$target" "$mode"
             elif [ -f "$target" ]; then
                 show_banner
-                print_submenu_header "📄 $(basename "$target")"
+                ui_header "📄 $(basename "$target")"
                 echo -e "$(tr_text L_CLEANER_013 "$(du -sh "$target" | awk '{print $1}')")"
                 echo
                 echo -e "$(tr_text L_CLEANER_014)"
                 [ "$mode" != "block" ] && echo -e "$(tr_text L_CLEANER_015)"
-                echo
-                echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
-                echo
+                ui_back
                 read -rp "> " fsel
                 case $fsel in
                     1) clear; $SUDO tail -n 50 "$target" 2>/dev/null || echo -e "$(tr_text L_CLEANER_016)"
-                       read -rp "$(tr_text PRESS_ENTER)" ;;
+                       ui_pause ;;
                     2) [ "$mode" != "block" ] && {
                            if [ "$mode" = "truncate" ]; then
                                $SUDO truncate -s 0 "$target" && echo -e "$(tr_text L_CLEANER_017)" \
@@ -157,7 +152,7 @@ _disk_inspector() {
                                $SUDO rm -f "$target" && echo -e "$(tr_text L_CLEANER_019)" \
                                    || echo -e "$(tr_text L_CLEANER_020)"
                            fi
-                           read -rp "$(tr_text PRESS_ENTER)"; return; } ;;
+                           ui_pause; return; } ;;
                 esac
             fi
         fi
@@ -167,16 +162,14 @@ _disk_inspector() {
 _disk_analyzer() {
     while true; do
         show_banner
-        print_submenu_header "$(tr_text CLEAN_DISK_ANALY)"
+        ui_header "$(tr_text CLEAN_DISK_ANALY)"
         echo
         echo -e "$(tr_text L_CLEANER_021)"
         echo -e "$(tr_text L_CLEANER_022)"
         echo -e "$(tr_text L_CLEANER_023)"
         echo -e "$(tr_text L_CLEANER_024)"
         echo -e "$(tr_text L_CLEANER_025)"
-        echo
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
-        echo
+        ui_back
         read -rp "> " choice || exit 0
         case $choice in
             1) _disk_inspector "/var/log"        "truncate" ;;
@@ -193,20 +186,18 @@ _disk_analyzer() {
 submenu_cleaner() {
     while true; do
         show_banner
-        print_submenu_header "$(tr_text GROUP_CLEANER)"
+        ui_header "$(tr_text GROUP_SETTINGS)" "$(tr_text GROUP_CLEANER)"
         echo -e "$(tr_text L_CLEANER_026 "$(_clean_human "$(_clean_get_free)")")"
         echo
-        echo -e "  ${YELLOW}1)${NC} $(tr_text CLEAN_ALL)"
-        echo -e "  ${YELLOW}2)${NC} $(tr_text CLEAN_APT)"
-        echo -e "  ${YELLOW}3)${NC} $(tr_text CLEAN_JOURNAL)"
-        echo -e "  ${YELLOW}4)${NC} $(tr_text CLEAN_DOCKER)"
-        echo -e "  ${YELLOW}5)${NC} $(tr_text CLEAN_TMP)"
-        echo -e "  ${YELLOW}6)${NC} $(tr_text CLEAN_SNAP)"
-        echo -e "  ${DIM}──────────────────────────────${NC}"
-        echo -e "  ${YELLOW}7)${NC} $(tr_text CLEAN_DISK_ANALY)"
-        echo
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
-        echo
+        ui_item 1 "$(tr_text CLEAN_ALL)"
+        ui_item 2 "$(tr_text CLEAN_APT)"
+        ui_item 3 "$(tr_text CLEAN_JOURNAL)"
+        ui_item 4 "$(tr_text CLEAN_DOCKER)"
+        ui_item 5 "$(tr_text CLEAN_TMP)"
+        ui_item 6 "$(tr_text CLEAN_SNAP)"
+        ui_rule
+        ui_item 7 "$(tr_text CLEAN_DISK_ANALY)"
+        ui_back
         read -rp "> " choice || exit 0
         case $choice in
             1) _clean_run "$(tr_text L_CLEANER_027)"  _do_clean_all    ;;

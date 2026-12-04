@@ -4,9 +4,7 @@
 
 # ====== УСТАНОВКА REMNAWAVE ОТ EGAMES ======
 install_egames_remnawave() {
-    echo -e "${CYAN}╔════════════════════════════════════════════╗${NC}"
-    echo -e "${CYAN}║    🌐 $(tr_text SUB_EGAMES_RW)${NC}"
-    echo -e "${CYAN}╚════════════════════════════════════════════╝${NC}"
+    ui_header "$(tr_text SUB_EGAMES_RW)"
     echo
     echo -e "${BLUE}$(tr_text EGAMES_INSTALLING)${NC}"
     echo -e "${DIM}Script: eGamesAPI/remnawave-reverse-proxy${NC}"
@@ -28,14 +26,12 @@ install_egames_remnawave() {
     fi
 
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== УСТАНОВКА RESHALA ======
 install_reshala() {
-    echo -e "${CYAN}╔════════════════════════════════════════════╗${NC}"
-    echo -e "${CYAN}║    🤖 $(tr_text SUB_RESHALA)${NC}"
-    echo -e "${CYAN}╚════════════════════════════════════════════╝${NC}"
+    ui_header "$(tr_text SUB_RESHALA)"
     echo
     echo -e "${BLUE}$(tr_text RESHALA_INSTALLING)${NC}"
     echo -e "${DIM}Script: DonMatteoVPN/Reshala-Remnawave-Bedolaga${NC}"
@@ -65,14 +61,12 @@ install_reshala() {
     fi
 
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== УСТАНОВКА MULTITEST ======
 install_multitest() {
-    echo -e "${CYAN}╔════════════════════════════════════════════╗${NC}"
-    echo -e "${CYAN}║    $(tr_text SUB_MULTITEST)${NC}"
-    echo -e "${CYAN}╚════════════════════════════════════════════╝${NC}"
+    ui_header "$(tr_text SUB_MULTITEST)"
     echo
     echo -e "${BLUE}$(tr_text MULTITEST_INSTALLING)${NC}"
     echo -e "${DIM}Script: saveksme/multitest${NC}"
@@ -97,21 +91,19 @@ install_multitest() {
     fi
 
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== ПОДМЕНЮ: СТОРОННИЕ СКРИПТЫ ======
 submenu_thirdparty() {
     while true; do
         show_banner
-        print_submenu_header "$(tr_text GROUP_THIRDPARTY)"
+        ui_header "$(tr_text GROUP_THIRDPARTY)"
 
-        echo -e "  ${YELLOW}1)${NC} $(tr_text SUB_EGAMES_RW)"
-        echo -e "  ${YELLOW}2)${NC} $(tr_text SUB_RESHALA)"
-        echo -e "  ${YELLOW}3)${NC} $(tr_text SUB_MULTITEST)"
-        echo
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
-        echo
+        ui_item 1 "$(tr_text SUB_EGAMES_RW)"
+        ui_item 2 "$(tr_text SUB_RESHALA)"
+        ui_item 3 "$(tr_text SUB_MULTITEST)"
+        ui_back
         read -rp "> " choice || exit 0
 
         case $choice in

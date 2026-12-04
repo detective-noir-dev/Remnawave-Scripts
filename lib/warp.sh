@@ -53,7 +53,7 @@ install_warp() {
 
     if [[ $EUID -ne 0 ]]; then
         echo -e "${RED}❌ $(tr_text WARP_ROOT_REQUIRED)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
@@ -63,7 +63,7 @@ install_warp() {
     os_id=$([ -f /etc/os-release ] && . /etc/os-release && echo "$ID")
     if [[ "$os_id" != "ubuntu" && "$os_id" != "debian" ]]; then
         echo -e "${RED}❌ $(tr_text WARP_OS_UNSUPPORTED)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
@@ -82,25 +82,25 @@ install_warp() {
 
     _run_spinner _warp_prepare_repo || {
         echo -e "${RED}❌ $(tr_text WARP_REPO_FAIL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     }
 
     _run_spinner apt-get install -y cloudflare-warp || {
         echo -e "${RED}❌ $(tr_text WARP_PKG_FAIL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     }
 
     _run_spinner _warp_configure "$warp_port" || {
         echo -e "${RED}❌ $(tr_text WARP_CONFIG_FAIL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     }
 
     _run_spinner _warp_connect_wait || {
         echo -e "${RED}❌ $(tr_text WARP_CONNECT_FAIL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     }
 
@@ -119,13 +119,13 @@ install_warp() {
     echo -e "  ${BOLD}${GREEN}export ALL_PROXY=socks5://127.0.0.1:$warp_port${NC}"
 
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 _warp_installed() {
     if ! command -v warp-cli >/dev/null 2>&1; then
         echo -e "${RED}❌ $(tr_text WARP_NOT_INSTALLED)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 }
@@ -155,7 +155,7 @@ warp_status() {
         echo "$status_output"
     fi
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== ОТКЛЮЧЕНИЕ CLOUDFLARE WARP ======
@@ -171,7 +171,7 @@ warp_disconnect() {
         echo -e "${YELLOW}ℹ️  $(tr_text WARP_ALREADY_OFF)${NC}"
     fi
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== ВКЛЮЧЕНИЕ CLOUDFLARE WARP ======
@@ -185,14 +185,13 @@ warp_connect() {
         echo -e "${RED}❌ $(tr_text WARP_CONNECT_FAIL)${NC}"
     fi
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== УДАЛЕНИЕ CLOUDFLARE WARP ======
 uninstall_warp() {
     _warp_installed || return 1
-    read -rp "$(tr_text WARP_UNINSTALL_CONFIRM) " ans
-    if [[ ! "$ans" =~ ^[YyДд]$ ]]; then
+    if ! ui_confirm "$(tr_text WARP_UNINSTALL_CONFIRM)"; then
         echo -e "${YELLOW}$(tr_text WARP_CANCELLED)${NC}"
         sleep 1
         return 0
@@ -209,23 +208,22 @@ uninstall_warp() {
         echo -e "${RED}❌ $(tr_text WARP_UNINSTALL_FAIL)${NC}"
     fi
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== ПОДМЕНЮ: CLOUDFLARE WARP ======
 submenu_warp() {
     while true; do
         show_banner
-        print_submenu_header "$(tr_text SUB_WARP)"
+        ui_header "$(tr_text GROUP_SERVER)" "$(tr_text SUB_WARP)"
+        ui_service warp-svc
 
-        echo -e "  ${YELLOW}1)${NC} $(tr_text SUB_WARP_INSTALL)"
-        echo -e "  ${YELLOW}2)${NC} $(tr_text SUB_WARP_STATUS)"
-        echo -e "  ${YELLOW}3)${NC} $(tr_text SUB_WARP_DISCONNECT)"
-        echo -e "  ${YELLOW}4)${NC} $(tr_text SUB_WARP_CONNECT)"
-        echo -e "  ${YELLOW}5)${NC} $(tr_text SUB_WARP_UNINSTALL)"
-        echo
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
-        echo
+        ui_item 1 "$(tr_text SUB_WARP_INSTALL)"
+        ui_item 2 "$(tr_text SUB_WARP_STATUS)"
+        ui_item 3 "$(tr_text SUB_WARP_DISCONNECT)"
+        ui_item 4 "$(tr_text SUB_WARP_CONNECT)"
+        ui_item 5 "$(tr_text SUB_WARP_UNINSTALL)"
+        ui_back
         read -rp "> " choice || exit 0
 
         case $choice in

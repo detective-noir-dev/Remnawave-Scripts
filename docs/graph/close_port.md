@@ -2,12 +2,12 @@
 aliases: ["Закрыть порт"]
 tags: [rw-func]
 тип: действие
-строка: 192
+строка: 190
 файл: lib/firewall.sh
 ---
 # Закрыть порт
 
-`close_port` · `lib/firewall.sh` L192
+`close_port` · `lib/firewall.sh` L190
 
 Закрывает порт в файрволе и убирает его из `ports.json`.
 

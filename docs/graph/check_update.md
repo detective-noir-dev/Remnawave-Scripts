@@ -2,23 +2,24 @@
 aliases: ["Обновление скрипта"]
 tags: [rw-func]
 тип: действие
-строка: 6
+строка: 20
 файл: lib/maintenance.sh
 ---
 # Обновление скрипта
 
-`check_update` · `lib/maintenance.sh` L6
+`check_update` · `lib/maintenance.sh` L20
 
 Сверяет локальную версию с `version.txt` в репозитории и, с подтверждением, обновляет сам скрипт.
 
 ## Что происходит
 1. скачать `version.txt`, показать текущую и последнюю версии
 2. если совпадают — «обновлений нет»
-3. спросить (y/n); при отказе ждёт Enter
-4. под спиннером скачать `scripts.sh`, модули, словари, `version.txt` и данные в staging `$DATA_DIR/.update.PID`
+3. спросить (`ui_confirm`); при отказе ждёт Enter
+4. под спиннером скачать из тега релиза `vX.Y.Z` (не из `main`) `scripts.sh`, модули, словари, `version.txt`, данные и `SHA256SUMS` в staging `$DATA_DIR/.update.PID`
 5. если любой файл не скачался — отмена, staging удаляется, рабочая установка сохраняется
-6. при успехе: словари и `version.txt` на место, `scripts.sh` — последним, `chmod +x`
-7. `exec $SCRIPT_PATH` — перезапуск на новой версии
+6. `_verify_checksums` сверяет файлы с `SHA256SUMS`; при расхождении — отмена
+7. при успехе: словари и `version.txt` на место, `scripts.sh` — последним, `chmod +x`
+8. `exec $SCRIPT_PATH` — перезапуск на новой версии
 
 ## Использует (общие хелперы)
 `loading_bar`

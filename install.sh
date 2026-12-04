@@ -47,7 +47,8 @@ check_and_install_sudo() {
         echo -e "\e[31m❌ Для установки sudo требуются права root.\e[0m"
         echo -e "\e[33m💡 Запустите скрипт от root или установите sudo вручную:\e[0m"
         echo "   su -c '$cmd'"
-        read -rp "Продолжить установку без sudo? (y/n): " choice
+        printf 'Продолжить установку без sudo? (\e[32my\e[0m/\e[31mn\e[0m): '
+        read -r choice
         if [[ ! "$choice" =~ ^[YyДд]$ ]]; then
             echo -e "\e[31m❌ Установка отменена.\e[0m"
             exit 1

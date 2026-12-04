@@ -24,6 +24,10 @@ jobs:
             exit 1
           fi
 
+      # обновление в rw-scripts сверяет файлы тега с SHA256SUMS: устаревший список сломал бы его у всех
+      - name: Checksums are current
+        run: bash tools/gen-checksums.sh --check
+
       - name: Tests
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq bats jq

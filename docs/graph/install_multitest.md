@@ -2,12 +2,12 @@
 aliases: ["Multitest"]
 tags: [rw-func]
 тип: действие
-строка: 72
+строка: 68
 файл: lib/thirdparty.sh
 ---
 # Multitest
 
-`install_multitest` · `lib/thirdparty.sh` L72
+`install_multitest` · `lib/thirdparty.sh` L68
 
 Скачивает `multitest.sh` проекта saveksme/multitest в `/usr/local/bin/multitest`, делает исполняемым и сразу запускает.
 

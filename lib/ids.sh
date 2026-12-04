@@ -31,7 +31,7 @@ generate_ids() {
         echo "\"$id\","
     done
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== ISO→ФЛАГ ======
@@ -61,8 +61,8 @@ country_lookup() {
         fi
     done
     if [ -z "$COUNTRIES_FILE" ]; then
-        echo -e "${RED}countries.csv not found${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        echo -e "${RED}$(tr_text COUNTRIES_MISSING)${NC}"
+        ui_pause
         return
     fi
     matches=$(awk -F',' -v key="$key" '
@@ -71,14 +71,12 @@ country_lookup() {
     }' "$COUNTRIES_FILE")
     if [ -z "$matches" ]; then
         echo -e "${RED}$(tr_text NOTHING_FOUND) '${input}'.${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return
     fi
     total=$(echo "$matches" | wc -l)
     if [ "$total" -gt 10 ]; then
-        echo -e "$(tr_text L_IDS_004 "${total}")"
-        read ans
-        [[ ! "$ans" =~ ^[YyДд]$ ]] && return
+        ui_confirm "$(tr_text L_IDS_004 "${total}")" || return
     fi
     echo -e "${GREEN}$(tr_text RESULTS)${NC}"
     echo "$matches" | while IFS=',' read -r iso en; do
@@ -86,20 +84,18 @@ country_lookup() {
         echo " $flag $en"
     done
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== ПОДМЕНЮ 1: Short ID & Flags ======
 submenu_id_flags() {
     while true; do
         show_banner
-        print_submenu_header "$(tr_text GROUP_ID_FLAGS)"
+        ui_header "$(tr_text GROUP_ID_FLAGS)"
         
-        echo -e "  ${YELLOW}1)${NC} $(tr_text SUB_GEN_IDS)"
-        echo -e "  ${YELLOW}2)${NC} $(tr_text SUB_FLAG)"
-        echo
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
-        echo
+        ui_item 1 "$(tr_text SUB_GEN_IDS)"
+        ui_item 2 "$(tr_text SUB_FLAG)"
+        ui_back
         read -rp "> " choice || exit 0
         
         case $choice in

@@ -63,8 +63,7 @@ _scan_install() {
 _scan_ensure() {
     if [ ! -f "$SCANNER_BIN" ]; then
         echo -e "$(tr_text L_SCANNER_011)"
-        read -rp "$(tr_text L_SCANNER_012)" ans
-        [[ "$ans" =~ ^[YyДд]$ ]] || return 1
+        ui_confirm "$(tr_text L_SCANNER_012)" || return 1
         _scan_install || return 1
     fi
     export PATH=/usr/local/go/bin:$PATH
@@ -99,7 +98,7 @@ _scan_analyze() {
 _scan_single() {
     _scan_ensure || return
     show_banner
-    print_submenu_header "$(tr_text SCAN_SINGLE)"
+    ui_header "$(tr_text SCAN_SINGLE)"
     echo -e "$(tr_text L_SCANNER_016)"
     echo
     read -rp "$(tr_text SCAN_TARGET) " target
@@ -158,7 +157,7 @@ _scan_single() {
     [ "$cnt" -gt 0 ] && echo && _scan_analyze "$out"
     echo
     echo -e "$(tr_text L_SCANNER_024 "$out")"
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 _scan_mass() {
@@ -166,14 +165,14 @@ _scan_mass() {
     touch "$SCANNER_LIST"
     if [ ! -s "$SCANNER_LIST" ]; then
         show_banner
-        print_submenu_header "$(tr_text SCAN_MASS)"
+        ui_header "$(tr_text SCAN_MASS)"
         echo -e "$(tr_text L_SCANNER_025 "$SCANNER_LIST")"
         echo -e "$(tr_text L_SCANNER_026)"
         echo
-        read -rp "$(tr_text PRESS_ENTER)"; return
+        ui_pause; return
     fi
     show_banner
-    print_submenu_header "$(tr_text SCAN_MASS)"
+    ui_header "$(tr_text SCAN_MASS)"
     local total; total=$(grep -c '.' "$SCANNER_LIST" 2>/dev/null) || total=0
     echo -e "$(tr_text L_SCANNER_027 "$total")"
     echo
@@ -219,13 +218,13 @@ _scan_mass() {
     _scan_analyze "$out"
     echo
     echo -e "$(tr_text L_SCANNER_024 "$out")"
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 _scan_manage_list() {
     while true; do
         show_banner
-        print_submenu_header "$(tr_text L_SCANNER_029)"
+        ui_header "$(tr_text L_SCANNER_029)"
         touch "$SCANNER_LIST"
         local cnt; cnt=$(grep -c '.' "$SCANNER_LIST" 2>/dev/null) || cnt=0
         echo -e "$(tr_text L_SCANNER_030 "$SCANNER_LIST" "${cnt}")"
@@ -239,9 +238,7 @@ _scan_manage_list() {
         echo -e "$(tr_text L_SCANNER_032)"
         echo -e "$(tr_text L_SCANNER_033)"
         echo -e "$(tr_text L_SCANNER_034)"
-        echo
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
-        echo
+        ui_back
         read -rp "> " choice || exit 0
         case $choice in
             1) read -rp "$(tr_text L_SCANNER_035)" t
@@ -259,7 +256,7 @@ _scan_manage_list() {
 _scan_reports() {
     while true; do
         show_banner
-        print_submenu_header "$(tr_text L_SCANNER_039)"
+        ui_header "$(tr_text L_SCANNER_039)"
         local rdir="$SCANNER_DIR/reports"
         mkdir -p "$rdir"
         local i=1
@@ -272,17 +269,15 @@ _scan_reports() {
             _rfiles[$i]="$f"; ((i++))
         done < <(ls -t "$rdir"/*.csv 2>/dev/null)
         [ ${#_rfiles[@]} -eq 0 ] && echo -e "$(tr_text L_SCANNER_041)"
-        echo
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
-        echo
+        ui_back
         read -rp "$(tr_text L_SCANNER_042)" sel
         [ "$sel" = "0" ] || [ -z "$sel" ] && return
         if [[ "$sel" =~ ^[0-9]+$ ]] && [ -n "${_rfiles[$sel]:-}" ]; then
             show_banner
-            print_submenu_header "📊 $(basename "${_rfiles[$sel]}")"
+            ui_header "📊 $(basename "${_rfiles[$sel]}")"
             _scan_analyze "${_rfiles[$sel]}"
             echo
-            read -rp "$(tr_text PRESS_ENTER)"
+            ui_pause
         fi
     done
 }
@@ -290,7 +285,7 @@ _scan_reports() {
 submenu_scanner() {
     while true; do
         show_banner
-        print_submenu_header "$(tr_text GROUP_SCANNER)"
+        ui_header "$(tr_text GROUP_SETTINGS)" "$(tr_text GROUP_SCANNER)"
         echo -e "$(tr_text L_SCANNER_043)"
         local _sc_status
         [ -f "$SCANNER_BIN" ] \
@@ -298,22 +293,20 @@ submenu_scanner() {
             || _sc_status="$(tr_text L_SCANNER_045)"
         echo -e "$(tr_text L_SCANNER_046 "$_sc_status")"
         echo
-        echo -e "  ${YELLOW}1)${NC} $(tr_text SCAN_SINGLE)"
-        echo -e "  ${YELLOW}2)${NC} $(tr_text SCAN_MASS)"
-        echo -e "$(tr_text L_SCANNER_047)"
-        echo -e "$(tr_text L_SCANNER_048)"
-        echo -e "  ${DIM}──────────────────────────────${NC}"
-        echo -e "$(tr_text L_SCANNER_049)"
-        echo
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
-        echo
+        ui_item 1 "$(tr_text SCAN_SINGLE)"
+        ui_item 2 "$(tr_text SCAN_MASS)"
+        ui_item 3 "$(tr_text L_SCANNER_047)"
+        ui_item 4 "$(tr_text L_SCANNER_048)"
+        ui_rule
+        ui_item 5 "$(tr_text L_SCANNER_049)"
+        ui_back
         read -rp "> " choice || exit 0
         case $choice in
             1) _scan_single ;;
             2) _scan_mass ;;
             3) _scan_manage_list ;;
             4) _scan_reports ;;
-            5) show_banner; _scan_install; read -rp "$(tr_text PRESS_ENTER)" ;;
+            5) show_banner; _scan_install; ui_pause ;;
             0) break ;;
             *) echo -e "${RED}$(tr_text ERR_CHOICE)${NC}"; sleep 1 ;;
         esac

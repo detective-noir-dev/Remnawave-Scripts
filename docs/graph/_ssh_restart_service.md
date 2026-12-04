@@ -2,12 +2,12 @@
 aliases: ["Перезапуск SSH"]
 tags: [rw-helper]
 тип: хелпер
-строка: 154
+строка: 150
 файл: lib/server.sh
 ---
 # Перезапуск SSH
 
-`_ssh_restart_service` · `lib/server.sh` L154
+`_ssh_restart_service` · `lib/server.sh` L150
 
 Перезапускает SSH-службу: сначала `sshd`, затем `ssh` — так поддерживаются разные названия systemd-юнита в дистрибутивах. Если активен `ssh.socket` (socket activation), сначала делает `daemon-reload` и перезапускает сокет.
 

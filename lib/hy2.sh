@@ -4,9 +4,7 @@
 
 # ====== УСТАНОВКА HYSTERIA2 ======
 install_hysteria2() {
-    echo -e "${CYAN}╔════════════════════════════════════════════╗${NC}"
-    echo -e "${CYAN}║    ⚡ $(tr_text SUB_HY2_INSTALL)${NC}"
-    echo -e "${CYAN}╚════════════════════════════════════════════╝${NC}"
+    ui_header "$(tr_text SUB_HY2_INSTALL)"
     echo
 
     # Если уже установлен — показываем версию и предлагаем переустановить/обновить
@@ -16,9 +14,7 @@ install_hysteria2() {
         echo -e "$(tr_text L_HY2_001 "${ver}")"
         echo -e "$(tr_text L_HY2_002)"
         echo
-        echo -e "$(tr_text L_HY2_003)"
-        read -r ans
-        [[ ! "$ans" =~ ^[YyДд]$ ]] && { read -rp "$(tr_text PRESS_ENTER)"; return 0; }
+        ui_confirm "$(tr_text L_HY2_003)" || { ui_pause; return 0; }
         echo
     fi
 
@@ -42,27 +38,23 @@ install_hysteria2() {
     fi
 
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== УДАЛЕНИЕ HYSTERIA2 ======
 remove_hysteria2() {
-    echo -e "${CYAN}╔════════════════════════════════════════════╗${NC}"
-    echo -e "${CYAN}║    🗑️  $(tr_text SUB_HY2_REMOVE)${NC}"
-    echo -e "${CYAN}╚════════════════════════════════════════════╝${NC}"
+    ui_header "$(tr_text SUB_HY2_REMOVE)"
     echo
 
     if ! command -v hysteria >/dev/null 2>&1 && [ ! -f /usr/local/bin/hysteria ]; then
         echo -e "${YELLOW}$(tr_text HY2_NOT_FOUND)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 0
     fi
 
-    echo -e "${RED}$(tr_text HY2_CONFIRM_REMOVE)${NC}"
-    read -r ans
-    if [[ ! "$ans" =~ ^[YyДд]$ ]]; then
+    if ! ui_confirm "${RED}$(tr_text HY2_CONFIRM_REMOVE)${NC}"; then
         echo -e "${YELLOW}$(tr_text CANCEL_DEL)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 0
     fi
 
@@ -80,16 +72,14 @@ remove_hysteria2() {
     fi
 
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== РЕДАКТИРОВАНИЕ КОНФИГА HYSTERIA2 ======
 edit_hysteria2_config() {
     local config_file="/etc/hysteria/config.yaml"
 
-    echo -e "${CYAN}╔════════════════════════════════════════════╗${NC}"
-    echo -e "${CYAN}║    📝 $(tr_text SUB_HY2_CONFIG)${NC}"
-    echo -e "${CYAN}╚════════════════════════════════════════════╝${NC}"
+    ui_header "$(tr_text SUB_HY2_CONFIG)"
     echo
 
     if [ ! -f "$config_file" ]; then
@@ -155,7 +145,7 @@ HYEOF
         $SUDO vi "$config_file"
     else
         echo -e "$(tr_text L_HY2_014)"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
@@ -163,22 +153,21 @@ HYEOF
     echo -e "${GREEN}✅ $(tr_text HY2_CONFIG_SAVED)${NC}"
     echo -e "$(tr_text L_HY2_015 "${config_file}")"
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== УПРАВЛЕНИЕ СЕРВИСОМ HYSTERIA2 ======
 manage_hysteria2_service() {
     while true; do
         show_banner
-        print_submenu_header "$(tr_text HY2_SVC_MENU)"
+        ui_header "$(tr_text GROUP_SERVER)" "$(tr_text SUB_HY2_SUBMENU)" "$(tr_text HY2_SVC_MENU)"
+        ui_service hysteria-server
 
-        echo -e "  ${YELLOW}1)${NC} $(tr_text HY2_SVC_ENABLE)"
-        echo -e "  ${YELLOW}2)${NC} $(tr_text HY2_SVC_RESTART)"
-        echo -e "  ${YELLOW}3)${NC} $(tr_text HY2_SVC_STATUS)"
-        echo -e "  ${YELLOW}4)${NC} $(tr_text HY2_SVC_STOP)"
-        echo
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
-        echo
+        ui_item 1 "$(tr_text HY2_SVC_ENABLE)"
+        ui_item 2 "$(tr_text HY2_SVC_RESTART)"
+        ui_item 3 "$(tr_text HY2_SVC_STATUS)"
+        ui_item 4 "$(tr_text HY2_SVC_STOP)"
+        ui_back
         read -rp "> " choice || exit 0
 
         case $choice in
@@ -189,7 +178,7 @@ manage_hysteria2_service() {
                 $SUDO systemctl enable --now hysteria-server.service \
                     && { echo; echo -e "$(tr_text L_HY2_017)"; }
                 echo
-                read -rp "$(tr_text PRESS_ENTER)"
+                ui_pause
                 ;;
             2)
                 show_banner
@@ -198,7 +187,7 @@ manage_hysteria2_service() {
                 $SUDO systemctl restart hysteria-server.service \
                     && { echo; echo -e "$(tr_text L_HY2_019)"; }
                 echo
-                read -rp "$(tr_text PRESS_ENTER)"
+                ui_pause
                 ;;
             3)
                 show_banner
@@ -206,7 +195,7 @@ manage_hysteria2_service() {
                 echo
                 $SUDO systemctl status hysteria-server.service --no-pager -l
                 echo
-                read -rp "$(tr_text PRESS_ENTER)"
+                ui_pause
                 ;;
             4)
                 show_banner
@@ -215,7 +204,7 @@ manage_hysteria2_service() {
                 $SUDO systemctl stop hysteria-server.service \
                     && { echo; echo -e "$(tr_text L_HY2_022)"; }
                 echo
-                read -rp "$(tr_text PRESS_ENTER)"
+                ui_pause
                 ;;
             0) break ;;
             *) echo -e "${RED}$(tr_text ERR_CHOICE)${NC}"; sleep 1 ;;
@@ -225,23 +214,19 @@ manage_hysteria2_service() {
 
 # ====== ПРОСМОТР ЛОГОВ HYSTERIA2 ======
 show_hysteria2_logs() {
-    echo -e "${CYAN}╔════════════════════════════════════════════╗${NC}"
-    echo -e "${CYAN}║    📋 $(tr_text SUB_HY2_LOGS)${NC}"
-    echo -e "${CYAN}╚════════════════════════════════════════════╝${NC}"
+    ui_header "$(tr_text SUB_HY2_LOGS)"
     echo
     echo -e "$(tr_text L_HY2_023)"
     echo
     sleep 1
     $SUDO journalctl --no-pager -e -u hysteria-server.service
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== ПРОВЕРКА ВЕРСИИ HYSTERIA2 ======
 check_hysteria2_version() {
-    echo -e "${CYAN}╔════════════════════════════════════════════╗${NC}"
-    echo -e "${CYAN}║    🔍 $(tr_text SUB_HY2_VERSION)${NC}"
-    echo -e "${CYAN}╚════════════════════════════════════════════╝${NC}"
+    ui_header "$(tr_text SUB_HY2_VERSION)"
     echo
 
     # Установленная версия
@@ -255,7 +240,7 @@ check_hysteria2_version() {
     if [ -z "$installed_ver" ]; then
         echo -e "${YELLOW}$(tr_text HY2_NOT_FOUND)${NC}"
         echo
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 0
     fi
 
@@ -281,21 +266,19 @@ check_hysteria2_version() {
     fi
 
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== ОБНОВЛЕНИЕ HYSTERIA2 ======
 update_hysteria2() {
-    echo -e "${CYAN}╔════════════════════════════════════════════╗${NC}"
-    echo -e "${CYAN}║    ⬆️  $(tr_text SUB_HY2_UPDATE)${NC}"
-    echo -e "${CYAN}╚════════════════════════════════════════════╝${NC}"
+    ui_header "$(tr_text SUB_HY2_UPDATE)"
     echo
 
     if ! command -v hysteria >/dev/null 2>&1 && [ ! -f /usr/local/bin/hysteria ]; then
         echo -e "${YELLOW}$(tr_text HY2_NOT_FOUND)${NC}"
         echo -e "$(tr_text L_HY2_027)"
         echo
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 0
     fi
 
@@ -318,21 +301,17 @@ update_hysteria2() {
         if [ "$installed_ver" = "$latest_ver" ]; then
             echo -e "${GREEN}✅ $(tr_text HY2_UP_TO_DATE)${NC}"
             echo
-            read -rp "$(tr_text PRESS_ENTER)"
+            ui_pause
             return 0
         fi
 
-        echo -e "${YELLOW}$(tr_text HY2_UPDATE_AVAIL)${NC}"
-        read -r ans
-        if [[ ! "$ans" =~ ^[YyДд]$ ]]; then
+        if ! ui_confirm "${YELLOW}$(tr_text HY2_UPDATE_AVAIL)${NC}"; then
             echo -e "${YELLOW}$(tr_text CANCEL_DEL)${NC}"
-            read -rp "$(tr_text PRESS_ENTER)"
+            ui_pause
             return 0
         fi
     else
-        echo -e "$(tr_text L_HY2_028)"
-        read -r ans
-        [[ ! "$ans" =~ ^[YyДд]$ ]] && { read -rp "$(tr_text PRESS_ENTER)"; return 0; }
+        ui_confirm "$(tr_text L_HY2_028)" || { ui_pause; return 0; }
     fi
 
     echo
@@ -357,7 +336,7 @@ update_hysteria2() {
     fi
 
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 # ====== НАСТРОЙКА HYSTERIA2 ДЛЯ REMNANODE (Xray inbound) ======
@@ -380,19 +359,17 @@ setup_hysteria2_remnanode() {
     local hook="/etc/letsencrypt/renewal-hooks/deploy/restart-remnanode.sh"
     local ssl_dir="/var/lib/remnawave/configs/xray/ssl"
 
-    echo -e "${CYAN}╔════════════════════════════════════════════╗${NC}"
-    echo -e "${CYAN}║    $(tr_text SUB_HY2_REMNA)${NC}"
-    echo -e "${CYAN}╚════════════════════════════════════════════╝${NC}"
+    ui_header "$(tr_text SUB_HY2_REMNA)"
     echo
 
     if [[ $EUID -ne 0 ]]; then
         echo -e "${RED}❌ $(tr_text WARP_ROOT_REQUIRED)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
     if [ ! -f "$compose" ]; then
         echo -e "${RED}❌ $(tr_text HY2R_NO_COMPOSE)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
@@ -405,9 +382,7 @@ setup_hysteria2_remnanode() {
         echo -e "  ${BOLD}Compose:${NC} $compose"
         echo -e "  ${BOLD}Hook:${NC}    $hook"
         echo
-        echo -e "${YELLOW}$(tr_text HY2R_RECONFIGURE)${NC}"
-        read -r ans
-        [[ ! "$ans" =~ ^[YyДд]$ ]] && { read -rp "$(tr_text PRESS_ENTER)"; return 0; }
+        ui_confirm "${YELLOW}$(tr_text HY2R_RECONFIGURE)${NC}" || { ui_pause; return 0; }
         echo
     fi
 
@@ -416,14 +391,14 @@ setup_hysteria2_remnanode() {
     read -rp "> " domain
     if ! [[ "$domain" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ ]]; then
         echo -e "${RED}❌ $(tr_text HY2R_DOMAIN_INVALID)${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
     local live="/etc/letsencrypt/live/$domain"
     if [ ! -f "$live/fullchain.pem" ] || [ ! -f "$live/privkey.pem" ]; then
         echo -e "${RED}❌ $(tr_text HY2R_NO_CERT) $live${NC}"
-        read -rp "$(tr_text PRESS_ENTER)"
+        ui_pause
         return 1
     fi
 
@@ -458,7 +433,7 @@ setup_hysteria2_remnanode() {
         if ! grep -qE '^[[:space:]]+volumes:[[:space:]]*$' "$compose"; then
             echo -e "${RED}❌ $(tr_text HY2R_NO_VOLUMES)${NC}"
             printf '  - %s\n' "${want[@]}"
-            read -rp "$(tr_text PRESS_ENTER)"
+            ui_pause
             return 1
         fi
         cp "$compose" "$compose.bak"
@@ -480,7 +455,7 @@ setup_hysteria2_remnanode() {
         if [ $awk_rc -ne 0 ]; then
             echo -e "${RED}❌ $(tr_text HY2R_NO_VOLUMES)${NC}"
             printf '  - %s\n' "${want[@]}"
-            read -rp "$(tr_text PRESS_ENTER)"
+            ui_pause
             return 1
         fi
         echo -e "${GREEN}✅ $(tr_text HY2R_COMPOSE_DONE)${NC}"
@@ -501,12 +476,10 @@ setup_hysteria2_remnanode() {
 
     # --- перезапуск ---
     echo
-    echo -e "${YELLOW}$(tr_text HY2R_RESTART_CONFIRM)${NC}"
-    read -r ans
-    if [[ "$ans" =~ ^[YyДд]$ ]]; then
+    if ui_confirm "${YELLOW}$(tr_text HY2R_RESTART_CONFIRM)${NC}"; then
         if ! (cd "$dir" && docker compose down && docker compose up -d); then
             echo -e "${RED}❌ $(tr_text HY2R_RESTART_FAIL)${NC}"
-            read -rp "$(tr_text PRESS_ENTER)"
+            ui_pause
             return 1
         fi
     fi
@@ -518,28 +491,27 @@ setup_hysteria2_remnanode() {
     echo -e "  ${BOLD}${YELLOW}keyFile${NC}:         $ssl_dir/cert.key"
     echo -e "  ${BOLD}${YELLOW}port${NC}:            $port/udp"
     echo
-    read -rp "$(tr_text PRESS_ENTER)"
+    ui_pause
 }
 
 submenu_hysteria2() {
     while true; do
         show_banner
-        print_submenu_header "$(tr_text SUB_HY2_SUBMENU)"
+        ui_header "$(tr_text GROUP_SERVER)" "$(tr_text SUB_HY2_SUBMENU)"
+        ui_service hysteria-server
 
         echo -e "  ${BOLD}${CYAN}$(tr_text HY2_GROUP_MIHOMO)${NC}"
-        echo -e "  ${YELLOW}1)${NC} $(tr_text SUB_HY2_INSTALL)"
-        echo -e "  ${RED}2)${NC} $(tr_text SUB_HY2_REMOVE)"
-        echo -e "  ${YELLOW}3)${NC} $(tr_text SUB_HY2_CONFIG)"
-        echo -e "  ${YELLOW}4)${NC} $(tr_text SUB_HY2_MANAGE)"
-        echo -e "  ${YELLOW}5)${NC} $(tr_text SUB_HY2_LOGS)"
-        echo -e "  ${YELLOW}6)${NC} $(tr_text SUB_HY2_VERSION)"
-        echo -e "  ${YELLOW}7)${NC} $(tr_text SUB_HY2_UPDATE)"
+        ui_item 1 "$(tr_text SUB_HY2_INSTALL)"
+        ui_item 2 "$(tr_text SUB_HY2_REMOVE)" danger
+        ui_item 3 "$(tr_text SUB_HY2_CONFIG)"
+        ui_item 4 "$(tr_text SUB_HY2_MANAGE)"
+        ui_item 5 "$(tr_text SUB_HY2_LOGS)"
+        ui_item 6 "$(tr_text SUB_HY2_VERSION)"
+        ui_item 7 "$(tr_text SUB_HY2_UPDATE)"
         echo
         echo -e "  ${BOLD}${CYAN}$(tr_text HY2_GROUP_NODE)${NC}"
-        echo -e "  ${YELLOW}8)${NC} $(tr_text SUB_HY2_REMNA)"
-        echo
-        echo -e "  ${DIM}${YELLOW}0)${NC} $(tr_text MENU_BACK)"
-        echo
+        ui_item 8 "$(tr_text SUB_HY2_REMNA)"
+        ui_back
         read -rp "> " choice || exit 0
 
         case $choice in

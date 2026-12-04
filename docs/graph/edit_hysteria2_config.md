@@ -2,12 +2,12 @@
 aliases: ["Редактирование конфига Hysteria2"]
 tags: [rw-func]
 тип: действие
-строка: 87
+строка: 79
 файл: lib/hy2.sh
 ---
 # Редактирование конфига Hysteria2
 
-`edit_hysteria2_config` · `lib/hy2.sh` L87
+`edit_hysteria2_config` · `lib/hy2.sh` L79
 
 Открывает `/etc/hysteria/config.yaml` в nano/vim/vi. Если файла нет — сначала создаёт базовый.
 

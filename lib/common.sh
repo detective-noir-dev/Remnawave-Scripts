@@ -17,6 +17,66 @@ config_set() {
     return 0
 }
 
+# ====== UI: ЗАГОЛОВКИ, ПУНКТЫ, ВОПРОСЫ ======
+# Все меню и вопросы рисуются только этими функциями, чтобы новые экраны выглядели так же.
+UI_RULE="──────────────────────────────────────────────"
+
+ui_rule() { echo -e "  ${DIM}${UI_RULE}${NC}"; }
+
+# ui_header [РАЗДЕЛ...] НАЗВАНИЕ — хлебные крошки и черта под ними
+ui_header() {
+    local out="" last="${!#}"
+    while [ "$#" -gt 1 ]; do
+        out+="${DIM}$1 › ${NC}"
+        shift
+    done
+    echo -e "  ${out}${BOLD}${MAGENTA}${last}${NC}"
+    ui_rule
+}
+
+# ui_service ЮНИТ... — строка состояния службы под заголовком; ничего, если служба не установлена
+ui_service() {
+    local st
+    st=$(_svc_state "$@") || return 0
+    if [ "$st" = "active" ]; then
+        echo -e "  ${GREEN}✔${NC} $1: $(tr_text SVC_ACTIVE)"
+    else
+        echo -e "  ${RED}✖${NC} $1: $(tr_text SVC_INACTIVE)"
+    fi
+}
+
+# ui_item НОМЕР ТЕКСТ [danger] [подсказка] — пункт меню; danger красит номер красным
+ui_item() {
+    local color="$YELLOW"
+    [ "${3:-}" = "danger" ] && color="$RED"
+    echo -e "  ${DIM}[${NC}${BOLD}${color}$1${NC}${DIM}]${NC} $2"
+    [ -n "${4:-}" ] && echo -e "      ${DIM}$4${NC}"
+    return 0
+}
+
+ui_back() {
+    echo
+    ui_item 0 "$(tr_text MENU_BACK)"
+    echo
+}
+
+ui_pause() { read -rp "$(tr_text PRESS_ENTER)"; }
+
+# ui_yn — подсказка (y/n): y зелёная, n красная
+ui_yn() { printf '(%by%b/%bn%b)' "$GREEN" "$NC" "$RED" "$NC"; }
+
+# ui_confirm ВОПРОС — код 0 только по y/д; Enter, EOF и всё остальное означают «нет»
+ui_confirm() {
+    local ans
+    # в stderr, как read -p: вопрос виден, даже когда вывод функции перехватывают
+    printf '%b %s ' "$1" "$(ui_yn)" >&2
+    read -r ans || { echo >&2; return 1; }
+    case "$ans" in
+        [Yy]|Д|д) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 # ====== ЖУРНАЛ ДЕЙСТВИЙ ======
 # $DATA_DIR/actions.log: дата, код возврата, описание. Хранится до 256 КБ, затем старый журнал уходит в actions.log.1
 RW_LOG="$DATA_DIR/actions.log"
@@ -84,7 +144,8 @@ _remote_fetch() {
     fi
 
     while true; do
-        read -rp "$(tr_text RS_ASK) " ans
+        printf '%b ' "$(tr_text RS_ASK)" >&2
+        read -r ans || ans=""
         case "$ans" in
             [YyДд]) break ;;
             [Vv]) "${PAGER:-less}" "$REMOTE_TMP" 2>/dev/null || head -n 120 "$REMOTE_TMP" ;;

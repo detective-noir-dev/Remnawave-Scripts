@@ -2,12 +2,12 @@
 aliases: ["Меню 1 · Short ID & Flags"]
 tags: [rw-menu]
 тип: меню
-строка: 93
+строка: 91
 файл: lib/ids.sh
 ---
 # Меню 1 · Short ID & Flags
 
-`submenu_id_flags` · `lib/ids.sh` L93
+`submenu_id_flags` · `lib/ids.sh` L91
 
 Подменю: 1 — генерация Short ID, 2 — поиск страны и флага. 0 — назад.
 

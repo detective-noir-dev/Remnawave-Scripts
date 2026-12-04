@@ -46,8 +46,8 @@ auto_check_update() {
     local latest
     latest=$(curl -fsS --connect-timeout 3 -m 5 "$REPO_URL/version.txt" 2>/dev/null | tr -d '\r\n')
     if [ -n "$latest" ] && [ "$latest" != "$VERSION" ]; then
-        echo -e "${YELLOW}⚠️  A new version is available: $latest (you are on $VERSION)"
-        echo -e "   Go to [4] Maintenance → [1] Update to install.${NC}"
+        echo -e "${YELLOW}⚠️  $(tr_text UPDATE_NOTICE "$latest" "$VERSION")"
+        echo -e "   $(tr_text UPDATE_NOTICE_HINT)${NC}"
         echo
     fi
 }
@@ -57,8 +57,10 @@ loading_bar() {
     local delay=0.15
     local spin=(⠋ ⠙ ⠸ ⠴ ⠦ ⠧ ⠇ ⠏)
     tput civis
+    # фоновый процесс не получает Ctrl+C, поэтому сам следит, жив ли скрипт ($$ — его PID)
     while :; do
         for frame in "${spin[@]}"; do
+            kill -0 "$$" 2>/dev/null || { tput cnorm; return; }
             printf "$(tr_text L_CORE_001)" "$frame"
             sleep $delay
         done
@@ -105,12 +107,6 @@ load_lang() {
     return 1
 }
 load_lang
-
-# ====== ЗАГОЛОВОК ПОДМЕНЮ ======
-print_submenu_header() {
-    local title="$1"
-    echo -e "${CYAN}──${NC} ${BOLD}${MAGENTA}$title${NC} ${CYAN}──────────────────────${NC}"
-}
 
 # ====== МОДУЛИ ======
 # Основной код лежит в lib/*.sh (по файлу на тему). Порядок подключения не важен:
